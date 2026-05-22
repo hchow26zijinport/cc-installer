@@ -1,0 +1,102 @@
+name: Sync Components to Gitee Mirror
+
+on:
+  schedule:
+    - cron: '0 2 * * *'  # Daily at UTC 02:00 (Beijing 10:00)
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout mirror repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check Claude Code latest version
+        id: cc_version
+        run: |
+          LATEST=$(npm view @anthropic-ai/claude-code version 2>/dev/null || echo "unknown")
+          echo "version=$LATEST" >> $GITHUB_OUTPUT
+          echo "Claude Code latest: $LATEST"
+
+      - name: Check CC Switch latest release
+        id: ccsw_version
+        run: |
+          LATEST=$(curl -s https://api.github.com/repos/farion1231/cc-switch/releases/latest | jq -r '.tag_name' 2>/dev/null || echo "unknown")
+          echo "version=$LATEST" >> $GITHUB_OUTPUT
+          echo "CC Switch latest: $LATEST"
+
+      - name: Download CC Switch MSI
+        if: steps.ccsw_version.outputs.version != 'unknown'
+        run: |
+          DOWNLOAD_URL=$(curl -s https://api.github.com/repos/farion1231/cc-switch/releases/latest | jq -r '.assets[] | select(.name | endswith(".msi")) | .browser_download_url' | head -1)
+          if [ -n "$DOWNLOAD_URL" ]; then
+            curl -L -o cc-switch.msi "$DOWNLOAD_URL"
+            echo "CC Switch MSI downloaded"
+          fi
+
+      - name: Package Claude Code
+        run: |
+          mkdir -p temp
+          cd temp
+          npm pack @anthropic-ai/claude-code
+          cp *.tgz ../claude-code.tgz
+          cd .. && rm -rf temp
+          echo "Claude Code packaged"
+
+      - name: Compute SHA256
+        run: |
+          if [ -f cc-switch.msi ]; then
+            sha256sum cc-switch.msi > sha256.txt
+          fi
+          sha256sum claude-code.tgz >> sha256.txt
+          cat sha256.txt
+
+      - name: Generate release manifest
+        run: |
+          CC_VERSION="${{ steps.cc_version.outputs.version }}"
+          CCSW_VERSION="${{ steps.ccsw_version.outputs.version }}"
+          CC_SHA=$(sha256sum claude-code.tgz | cut -d' ' -f1)
+          CCSW_SHA=""
+          if [ -f cc-switch.msi ]; then
+            CCSW_SHA=$(sha256sum cc-switch.msi | cut -d' ' -f1)
+          fi
+
+          cat > release-manifest.json << EOFMANIFEST
+          {
+            "generated_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "last_sync_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "components": {
+              "claude-code": {
+                "version": "${CC_VERSION}",
+                "sha256": "${CC_SHA}",
+                "url": "https://gitee.com/{repo}/releases/download/components/claude-code-${CC_VERSION}.tgz",
+                "min-cc-switch": "3.10.0",
+                "max-cc-switch": "3.x"
+              },
+              "cc-switch": {
+                "version": "${CCSW_VERSION}",
+                "sha256": "${CCSW_SHA}",
+                "url": "https://gitee.com/{repo}/releases/download/components/cc-switch-${CCSW_VERSION}.msi",
+                "min-claude-code": "1.0.50",
+                "max-claude-code": "2.x"
+              }
+            }
+          }
+          EOFMANIFEST
+          cat release-manifest.json
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mirror-sync
+          path: |
+            claude-code.tgz
+            cc-switch.msi
+            release-manifest.json
+            sha256.txt

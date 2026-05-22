@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-05-22T15:51:00Z",
+  "last_sync_at": "2026-05-22T15:51:00Z",
+  "components": {
+    "claude-code": {
+      "version": "2.1.148",
+      "sha256": "11d6f71fa1d76db7022bf5e810d38726e9f953bf3b966cda0bcf531c626c54e6",
+      "min-cc-switch": "3.10.0",
+      "max-cc-switch": "3.x"
+    },
+    "cc-switch": {
+      "version": "3.13.0",
+      "sha256": "REPLACE_AFTER_MSI_DOWNLOAD",
+      "min-claude-code": "1.0.50",
+      "max-claude-code": "2.x"
+    },
+    "nodejs-portable": {
+      "version": "18.20.0",
+      "sha256": "1C0AAB05CC6836A8F5148CCA345B92EBC948A4A2013F18D117B7ADE6FF05ACA6"
+    }
+  }
+}

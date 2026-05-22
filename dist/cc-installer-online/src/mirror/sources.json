@@ -1,0 +1,18 @@
+{
+  "nodejs": [
+    { "name": "aliyun",     "url": "https://mirrors.aliyun.com/nodejs-release/v{version}/node-v{version}-win-x64.zip", "region": "cn", "priority": 1 },
+    { "name": "npmmirror",  "url": "https://npmmirror.com/mirrors/node/v{version}/node-v{version}-win-x64.zip", "region": "cn", "priority": 2 },
+    { "name": "official",   "url": "https://nodejs.org/dist/v{version}/node-v{version}-win-x64.zip", "region": "global", "priority": 3 }
+  ],
+  "claude-code": [
+    { "name": "gitee-release",     "url": "https://gitee.com/{repo}/releases/download/components/claude-code-{version}.tgz", "region": "cn", "priority": 1 },
+    { "name": "npmmirror-install", "url": "https://registry.npmmirror.com/@anthropic-ai/claude-code", "region": "cn", "priority": 2 },
+    { "name": "npmjs",             "url": "https://registry.npmjs.org/@anthropic-ai/claude-code", "region": "global", "priority": 3 }
+  ],
+  "cc-switch": [
+    { "name": "gitee-release", "url": "https://gitee.com/{repo}/releases/download/components/cc-switch-{version}.msi", "region": "cn", "priority": 1 }
+  ],
+  "installer-manifest": [
+    { "name": "gitee-release", "url": "https://gitee.com/{repo}/releases/download/latest/release-manifest.json", "region": "cn", "priority": 1 }
+  ]
+}
