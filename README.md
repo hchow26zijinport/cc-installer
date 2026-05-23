@@ -4,8 +4,8 @@
 
 ## 支持 Provider
 
-- **DeepSeek**（推荐，性价比高，¥1/1M tokens）
-- **Zhipu GLM**（GLM-4-Plus，国内旗舰）
+- **DeepSeek**
+- **Zhipu GLM**（GLM-5.1）
 - 更多 Provider 可在 **CC Switch** 中一键切换（50+ 内置预设）
 
 ## 安装步骤
